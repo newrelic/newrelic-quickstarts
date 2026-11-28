@@ -1,0 +1,25 @@
+name: TLS grade below B
+description: |+
+  Opens when ElevenGuard grades a host's TLS configuration C or F: legacy protocols, weak ciphers or a broken chain.
+  Grades are numeric in tlsGradeScore (A 4, B 3, C 2, F 0).
+type: STATIC
+nrql:
+  query: "FROM ElevenGuardCertificate SELECT min(tlsGradeScore) FACET hostname"
+valueFunction: SINGLE_VALUE
+terms:
+  - priority: CRITICAL
+    operator: BELOW
+    threshold: 3
+    thresholdDuration: 300
+    thresholdOccurrences: AT_LEAST_ONCE
+expiration:
+  closeViolationsOnExpiration: false
+  openViolationOnExpiration: false
+  expirationDuration:
+signal:
+  aggregationMethod: EVENT_TIMER
+  aggregationTimer: 300
+  aggregationWindow: 300
+  fillOption: NONE
+runbookUrl: https://www.elevenguard.com/integrations/new-relic
+violationTimeLimitSeconds: 172800
