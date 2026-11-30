@@ -1,0 +1,31 @@
+name: Certificate expires within 7 days
+description: |+
+  Opens when a certificate monitored by ElevenGuard has fewer than 7 days left (warning below 14).
+  ElevenGuard reports each host once a day, so the condition waits for the daily event instead of a fixed window.
+  A failed ACME renewal usually shows up here two to three weeks before the outage.
+type: STATIC
+nrql:
+  query: "FROM ElevenGuardCertificate SELECT min(daysLeft) FACET hostname"
+valueFunction: SINGLE_VALUE
+terms:
+  - priority: CRITICAL
+    operator: BELOW
+    threshold: 7
+    thresholdDuration: 300
+    thresholdOccurrences: AT_LEAST_ONCE
+  - priority: WARNING
+    operator: BELOW
+    threshold: 14
+    thresholdDuration: 300
+    thresholdOccurrences: AT_LEAST_ONCE
+expiration:
+  closeViolationsOnExpiration: false
+  openViolationOnExpiration: false
+  expirationDuration:
+signal:
+  aggregationMethod: EVENT_TIMER
+  aggregationTimer: 300
+  aggregationWindow: 300
+  fillOption: NONE
+runbookUrl: https://www.elevenguard.com/integrations/new-relic
+violationTimeLimitSeconds: 172800

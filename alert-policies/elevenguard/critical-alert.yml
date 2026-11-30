@@ -1,0 +1,23 @@
+name: Critical ElevenGuard alert
+description: |+
+  Opens on every critical ElevenGuard alert: a certificate expiring within a day or already expired, or a critical email-security finding such as a missing DMARC record.
+type: STATIC
+nrql:
+  query: "FROM ElevenGuardAlert SELECT count(*) WHERE severity = 'critical' FACET hostname, domain"
+valueFunction: SINGLE_VALUE
+terms:
+  - priority: CRITICAL
+    operator: ABOVE
+    threshold: 0
+    thresholdDuration: 300
+    thresholdOccurrences: AT_LEAST_ONCE
+expiration:
+  closeViolationsOnExpiration: false
+  openViolationOnExpiration: false
+  expirationDuration:
+signal:
+  aggregationMethod: EVENT_TIMER
+  aggregationTimer: 300
+  aggregationWindow: 300
+  fillOption: NONE
+violationTimeLimitSeconds: 86400
