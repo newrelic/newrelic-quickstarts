@@ -1535,6 +1535,483 @@
           }
         }
       ]
+    },
+    {
+      "name": "Schema Registry",
+      "description": null,
+      "widgets": [
+        {
+          "title": "Registered schemas",
+          "description": "Average number of schemas registered in the Schema Registry over the selected time range. Use it to track schema growth.",
+          "layout": {
+            "column": 1,
+            "row": 1,
+            "width": 4,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.billboard"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT average(confluent_kafka_schema_registry_schema_count or confluent.kafka.schema_registry.schema_count) AS 'Registered schemas' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET confluent.resourceName LIMIT MAX"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "Registered schemas over time",
+          "description": "Number of registered schemas over time. A steady rise shows new schemas being added, a sudden drop can mean schemas were deleted.",
+          "layout": {
+            "column": 5,
+            "row": 1,
+            "width": 4,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "legend": {
+              "enabled": true
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT average(confluent_kafka_schema_registry_schema_count or confluent.kafka.schema_registry.schema_count) AS 'Registered schemas' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET confluent.resourceName LIMIT MAX TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            },
+            "yAxisLeft": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "title": "Requests per minute",
+          "description": "Requests received by the Schema Registry each minute. Spikes or drops help you spot changes in client load.",
+          "layout": {
+            "column": 9,
+            "row": 1,
+            "width": 4,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "legend": {
+              "enabled": true
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT sum(confluent_kafka_schema_registry_request_count or confluent.kafka.schema_registry.request_count) AS 'Requests' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET confluent.resourceName LIMIT MAX TIMESERIES 1 minute"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            },
+            "yAxisLeft": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "title": "Requests by traffic type",
+          "description": "Requests split by traffic type, such as public or private networking. Shows how clients reach the Schema Registry.",
+          "layout": {
+            "column": 1,
+            "row": 2,
+            "width": 4,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "legend": {
+              "enabled": true
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT sum(confluent_kafka_schema_registry_request_count or confluent.kafka.schema_registry.request_count) AS 'Requests' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET (traffic_type or confluent.kafka.schema_registry.metric.traffic_type) LIMIT MAX TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            },
+            "yAxisLeft": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "title": "Internal vs. client requests",
+          "description": "Requests split by whether they are internal requests or come from clients. Helps you separate your application load from internal traffic.",
+          "layout": {
+            "column": 5,
+            "row": 2,
+            "width": 4,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "legend": {
+              "enabled": true
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT sum(confluent_kafka_schema_registry_request_count or confluent.kafka.schema_registry.request_count) AS 'Requests' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET (internal_request or confluent.kafka.schema_registry.metric.internal_request) LIMIT MAX TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            },
+            "yAxisLeft": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "title": "Top principals by requests",
+          "description": "The 10 users or service accounts that send the most requests. Use it to find which client drives the load.",
+          "layout": {
+            "column": 9,
+            "row": 2,
+            "width": 4,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.bar"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT sum(confluent_kafka_schema_registry_request_count or confluent.kafka.schema_registry.request_count) AS 'Requests' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET if((principal_name or confluent.kafka.schema_registry.metric.principal_name) IS NOT NULL, (principal_name or confluent.kafka.schema_registry.metric.principal_name), (principal_id or confluent.kafka.schema_registry.metric.principal_id)) AS 'Principal' LIMIT 10"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "Schema operations by method",
+          "description": "Schema operations over time, split by method (for example create, read or delete). Shows how often schemas are registered, read or removed.",
+          "layout": {
+            "column": 1,
+            "row": 3,
+            "width": 4,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "legend": {
+              "enabled": true
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT sum(confluent_kafka_schema_registry_schema_operations_count or confluent.kafka.schema_registry.schema_operations_count) AS 'Operations' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET (method or confluent.kafka.schema_registry.metric.method) LIMIT MAX TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            },
+            "yAxisLeft": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "title": "Schema operations by status",
+          "description": "Schema operations split by result status. A rise in failed operations can point to compatibility or permission problems.",
+          "layout": {
+            "column": 5,
+            "row": 3,
+            "width": 4,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "legend": {
+              "enabled": true
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT sum(confluent_kafka_schema_registry_schema_operations_count or confluent.kafka.schema_registry.schema_operations_count) AS 'Operations' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET (status or confluent.kafka.schema_registry.metric.status) LIMIT MAX TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            },
+            "yAxisLeft": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "title": "Top principals by schema operations",
+          "description": "The 10 users or service accounts that perform the most schema operations. Helps you see who is reading or changing schemas.",
+          "layout": {
+            "column": 9,
+            "row": 3,
+            "width": 4,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.bar"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT sum(confluent_kafka_schema_registry_schema_operations_count or confluent.kafka.schema_registry.schema_operations_count) AS 'Operations' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET if((principal_name or confluent.kafka.schema_registry.metric.principal_name) IS NOT NULL, (principal_name or confluent.kafka.schema_registry.metric.principal_name), (principal_id or confluent.kafka.schema_registry.metric.principal_id)) AS 'Principal' LIMIT 10"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "",
+          "layout": {
+            "column": 1,
+            "row": 4,
+            "width": 12,
+            "height": 1
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.markdown"
+          },
+          "rawConfiguration": {
+            "text": "**Schema Linking and client-side field level encryption.** The charts below show data only when schema exporters (Schema Linking) or encryption keys (DEK/KEK) are configured in Confluent Cloud. Empty charts are expected otherwise."
+          }
+        },
+        {
+          "title": "Schema exporters by state",
+          "description": "Number of schema exporters in each state: RUNNING, STARTING or PAUSED. Shows data only when Schema Linking is set up.",
+          "layout": {
+            "column": 1,
+            "row": 5,
+            "width": 4,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "legend": {
+              "enabled": true
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT average(confluent_kafka_schema_registry_exporter_tasks or confluent.kafka.schema_registry.exporter_tasks) AS 'Exporters' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET (exporter_state or confluent.kafka.schema_registry.metric.exporter_state) LIMIT MAX TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            },
+            "yAxisLeft": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "title": "Schema exporter status",
+          "description": "Schema exporters by name, state and error flag. Use it to find exporters that are paused or have errors.",
+          "layout": {
+            "column": 5,
+            "row": 5,
+            "width": 4,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT average(confluent_kafka_schema_registry_exporter_tasks or confluent.kafka.schema_registry.exporter_tasks) AS 'Exporters' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET (exporter_name or confluent.kafka.schema_registry.metric.exporter_name), (exporter_state or confluent.kafka.schema_registry.metric.exporter_state), (has_error or confluent.kafka.schema_registry.metric.has_error) LIMIT MAX TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            },
+            "legend": {
+              "enabled": true
+            },
+            "yAxisLeft": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "title": "Schema exporter starting progress (%)",
+          "description": "Progress from 0 to 100% of schema exporters that are starting. An exporter that stays below 100% may need attention.",
+          "layout": {
+            "column": 9,
+            "row": 5,
+            "width": 4,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "legend": {
+              "enabled": true
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT average(confluent_kafka_schema_registry_exporter_starting_progress or confluent.kafka.schema_registry.exporter_starting_progress) AS 'Starting progress (%)' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET (exporter_name or confluent.kafka.schema_registry.metric.exporter_name) LIMIT MAX TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            },
+            "yAxisLeft": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "title": "Schemas transferred by exporter",
+          "description": "Total number of schemas each exporter has transferred successfully. A flat line while new schemas are added may mean the exporter has stopped.",
+          "layout": {
+            "column": 1,
+            "row": 6,
+            "width": 6,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "legend": {
+              "enabled": true
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT max(confluent_kafka_schema_registry_schema_transfer_success_total or confluent.kafka.schema_registry.schema_transfer_success_total) AS 'Schemas transferred' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) FACET (exporter_name or confluent.kafka.schema_registry.metric.exporter_name) LIMIT MAX TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            },
+            "yAxisLeft": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "title": "Encryption keys",
+          "description": "Number of data encryption keys (DEKs), key encryption keys (KEKs) and KEKs shared with Confluent. Shows data only when client-side field level encryption is used.",
+          "layout": {
+            "column": 7,
+            "row": 6,
+            "width": 6,
+            "height": 3
+          },
+          "linkedEntityGuids": null,
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "facet": {
+              "showOtherSeries": false
+            },
+            "legend": {
+              "enabled": true
+            },
+            "nrqlQueries": [
+              {
+                "accountIds": [],
+                "query": "SELECT average(confluent_kafka_schema_registry_num_deks or confluent.kafka.schema_registry.num_deks) AS 'Data encryption keys', average(confluent_kafka_schema_registry_num_keks or confluent.kafka.schema_registry.num_keks) AS 'Key encryption keys', average(confluent_kafka_schema_registry_num_keks_shared or confluent.kafka.schema_registry.num_keks_shared) AS 'Key encryption keys shared with Confluent' FROM Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%') and (`schema_registry_id` or `confluent.clusterId`) in ({{schema_registry_id}}) LIMIT MAX TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            },
+            "yAxisLeft": {
+              "zero": true
+            }
+          }
+        }
+      ]
     }
   ],
   "variables": [
@@ -1622,6 +2099,28 @@
         "ignoreTimeRange": true
       },
       "title": "Compute Pool Id",
+      "type": "NRQL",
+      "isMultiSelection": true,
+      "replacementStrategy": "STRING"
+    },
+    {
+      "name": "schema_registry_id",
+      "items": null,
+      "defaultValues": [
+        {
+          "value": {
+            "string": "*"
+          }
+        }
+      ],
+      "nrqlQuery": {
+        "accountIds": [],
+        "query": "select uniques(schema_registry_id or confluent.clusterId) from Metric where (metricName like '%confluent.kafka.schema_registry%' or metricName like '%confluent_kafka_schema_registry%')"
+      },
+      "options": {
+        "ignoreTimeRange": true
+      },
+      "title": "Schema Registry Id",
       "type": "NRQL",
       "isMultiSelection": true,
       "replacementStrategy": "STRING"
